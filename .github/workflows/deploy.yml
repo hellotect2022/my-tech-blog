@@ -43,7 +43,7 @@ jobs:
         env:
           # If your vault ever lives in the repo or a secret path, set VAULT_PATH here.
           # Otherwise sync-from-vault.mjs skips when vault is missing.
-          BASE_URL: /my-tech-blog
+          BASE_URL: /
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

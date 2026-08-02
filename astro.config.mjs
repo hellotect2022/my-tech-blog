@@ -9,7 +9,7 @@ import rehypeExternalLinks from 'rehype-external-links';
 import remarkWikiLink from 'remark-wiki-link';
 
 const SITE = 'https://hellotect2022.github.io';
-const BASE = '/my-tech-blog';
+const BASE = '/';
 
 export default defineConfig({
   site: SITE,

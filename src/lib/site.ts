@@ -6,7 +6,7 @@ export const SITE = {
   author: '헬로텍트',
   authorHandle: '@hellotect2022',
   email: 'hellotect2022@gmail.com',
-  url: 'https://hellotect2022.github.io/my-tech-blog',
+  url: 'https://hellotect2022.github.io',
   locale: 'ko-KR',
   navigation: [
     { label: 'Blog', href: '/blog' },
