@@ -39,8 +39,12 @@ const CONTENT_DEST = 'src/content/blog/synced';
 /** Where copied images land (public/, so served at /assets/…). */
 const ASSETS_DEST = 'public/assets/synced';
 
-/** Assets URL prefix (must reflect Astro `base`). Read from env or default. */
-const BASE = process.env.BASE_URL || '/my-tech-blog';
+/**
+ * Assets URL prefix (must reflect Astro `base`). Read from env or default.
+ * User-page repo (`<username>.github.io`) uses `/`. Project pages use `/<repo>`.
+ * Trailing slash is trimmed so path composition `${BASE}/blog/x` stays clean.
+ */
+const BASE = (process.env.BASE_URL || '/').replace(/\/+$/, '');
 
 // ── Utilities ─────────────────────────────────────────────────────────────────
 

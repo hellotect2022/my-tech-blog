@@ -10,6 +10,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "sync": "node scripts/sync-from-vault.mjs",
+    "deploy": "node scripts/deploy.mjs",
     "prebuild": "node scripts/sync-from-vault.mjs"
   },
   "dependencies": {
