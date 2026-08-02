@@ -70,6 +70,31 @@ function slugFromFile(filePath) {
   return slugify(basename(filePath, '.md'));
 }
 
+/**
+ * Resolve public-facing tags for a page.
+ *
+ * Order of preference:
+ *   1. `blogTags: [github-pages, astro]`  ← explicit override (recommended for KB pages)
+ *   2. `tags: [도구/github-pages, 분야/frontend]`  ← auto-strip the last hierarchy segment
+ *
+ * Rationale: vault tags are often hierarchical (`도구/…`, `분야/…`, `주제/…`) for
+ * personal knowledge organization, but blog readers want flat, clean tags.
+ * `blogTags` lets a page opt into a curated set; otherwise we take the last
+ * segment (`도구/github-pages` → `github-pages`).
+ */
+function deriveBlogTags(fm) {
+  if (Array.isArray(fm.blogTags) && fm.blogTags.length > 0) {
+    return fm.blogTags.map(String);
+  }
+  const src = Array.isArray(fm.tags) ? fm.tags : [];
+  const flat = src.map(t => {
+    const parts = String(t).split('/');
+    return parts[parts.length - 1].trim();
+  }).filter(Boolean);
+  // dedupe preserving order
+  return [...new Set(flat)];
+}
+
 // ── Pass 1: discover published files ──────────────────────────────────────────
 
 /**
@@ -242,7 +267,7 @@ async function main() {
       description: item.data.description,
       pubDate: item.data.pubDate || item.data.created || new Date().toISOString().slice(0, 10),
       updatedDate: item.data.updatedDate || item.data.updated,
-      tags: Array.isArray(item.data.tags) ? item.data.tags : [],
+      tags: deriveBlogTags(item.data),
       draft: item.data.draft === true,
       published: true,
       sourcePath: item.vaultRel,

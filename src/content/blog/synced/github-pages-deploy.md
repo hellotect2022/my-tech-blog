@@ -6,12 +6,11 @@ description: >-
 pubDate: 2026-08-02T00:00:00.000Z
 updatedDate: 2026-08-02T00:00:00.000Z
 tags:
-  - 도구/github-pages
-  - 도구/astro
-  - 도구/github-actions
-  - 분야/frontend
-  - 주제/배포
-  - 주제/ci-cd
+  - github-pages
+  - astro
+  - github-actions
+  - deploy
+  - ci-cd
 draft: false
 published: true
 sourcePath: tech/wiki/github-pages-deploy.md
