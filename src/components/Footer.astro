@@ -1,0 +1,108 @@
+---
+import { SITE } from '~/lib/site';
+
+const year = new Date().getFullYear();
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="brand-block">
+      <p class="brand">{SITE.title}</p>
+      <p class="tagline">{SITE.tagline}</p>
+    </div>
+
+    <div class="links">
+      <div class="link-col">
+        <p class="col-title">Explore</p>
+        {SITE.navigation.map(item => (
+          <a href={`${base}${item.href}`}>{item.label}</a>
+        ))}
+      </div>
+      <div class="link-col">
+        <p class="col-title">Elsewhere</p>
+        {SITE.social.map(item => (
+          <a href={item.href.startsWith('http') ? item.href : `${base}${item.href}`} rel={item.href.startsWith('http') ? 'me noopener' : undefined}>
+            {item.label}
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="container copyright">
+    <span>© {year} {SITE.author}</span>
+    <span class="dot">·</span>
+    <span>Built with <a href="https://astro.build" rel="noopener nofollow">Astro</a></span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-10);
+    padding-block: var(--space-8) var(--space-6);
+    border-top: 1px solid var(--border-subtle);
+    background:
+      linear-gradient(to bottom, transparent, var(--bg-sunken));
+  }
+
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--space-7);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  @media (max-width: 640px) {
+    .footer-inner { grid-template-columns: 1fr; gap: var(--space-6); }
+  }
+
+  .brand-block .brand {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    color: var(--fg-primary);
+    margin-bottom: var(--space-2);
+  }
+  .brand-block .tagline {
+    color: var(--fg-muted);
+    font-size: var(--step--1);
+    max-width: 40ch;
+  }
+
+  .links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+
+  .link-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .col-title {
+    color: var(--fg-primary);
+    font-size: var(--step--2);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: var(--space-2);
+  }
+  .link-col a {
+    color: var(--fg-muted);
+    font-size: var(--step--1);
+    background: none;
+  }
+  .link-col a:hover { color: var(--accent); }
+
+  .copyright {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-top: var(--space-5);
+    color: var(--fg-subtle);
+    font-size: var(--step--2);
+  }
+  .copyright a { color: var(--fg-muted); background: none; }
+  .copyright a:hover { color: var(--accent); }
+  .dot { color: var(--border-strong); }
+</style>

@@ -1,0 +1,75 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import { SITE } from '~/lib/site';
+---
+
+<BaseLayout title="About" description={`${SITE.author}의 소개`}>
+  <div class="container container-narrow about-page">
+    <header class="page-header">
+      <p class="eyebrow">Hello there</p>
+      <h1 class="page-title">
+        저는 <span class="gradient-text">{SITE.author}</span> 입니다.
+      </h1>
+    </header>
+
+    <div class="prose about-content">
+      <p>
+        Rust · 시스템 · LLM · 모바일 사이 어딘가에서 소프트웨어를 만들고 있습니다.
+        여기는 그동안 배운 것들을 정리하고 다시 읽을 수 있는 형태로 남겨두는 공간이에요.
+      </p>
+
+      <h2>이 블로그에 대하여</h2>
+      <p>
+        모든 글은 Obsidian 개인 위키에서 시작합니다. 축적된 노트가 어느 정도 무르익으면
+        <code>published: true</code> 플래그를 붙여 이 블로그로 배포됩니다 — 그래서 대부분의
+        글은 리서치 결과가 아니라 <em>리서치의 파생물</em>입니다.
+      </p>
+
+      <h2>지금 관심 있는 것</h2>
+      <ul>
+        <li>Rust로 IO-bound 서버를 얇게 유지하는 방법</li>
+        <li>LLM 애플리케이션의 유닛 이코노믹스 (프롬프트 캐싱, heavy user 관리)</li>
+        <li>PIPA / 개인정보 보호를 코드로 구현하는 방법</li>
+        <li>Expo · React Native의 웹 지원과 크로스플랫폼 결정 트리</li>
+      </ul>
+
+      <h2>연락</h2>
+      <p>
+        피드백은 언제나 환영합니다.
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        또는 <a href="https://github.com/" rel="me noopener">GitHub</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-page { padding-block: var(--space-8); }
+  .page-header {
+    text-align: center;
+    margin-bottom: var(--space-7);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: var(--space-3);
+  }
+  .page-title {
+    font-size: var(--step-5);
+    line-height: 1.05;
+    text-wrap: balance;
+    font-variation-settings: 'opsz' 96, 'SOFT' 30;
+  }
+  .gradient-text {
+    background: var(--gradient-hero);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-style: italic;
+    font-variation-settings: 'opsz' 96, 'SOFT' 100, 'wght' 500;
+  }
+  .about-content { margin-inline: auto; }
+</style>

@@ -1,0 +1,57 @@
+---
+import { slugify } from '~/lib/format';
+
+interface Props {
+  tag: string;
+  count?: number;
+  size?: 'sm' | 'md';
+}
+
+const { tag, count, size = 'sm' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = `${base}/tags/${slugify(tag)}`;
+---
+
+<a href={href} class:list={['tag', size]}>
+  <span class="hash">#</span>{tag}
+  {count !== undefined && <span class="count">{count}</span>}
+</a>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15em;
+    padding: 0.2em 0.7em;
+    font-size: var(--step--2);
+    font-weight: 500;
+    color: var(--fg-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out),
+                transform var(--duration-fast) var(--ease-out);
+    background-image: none !important;
+  }
+  .tag.md { font-size: var(--step--1); padding: 0.3em 0.9em; }
+  .tag:hover {
+    color: var(--accent);
+    background: var(--accent-muted);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    text-decoration: none !important;
+  }
+  .hash { color: var(--fg-subtle); font-weight: 400; margin-right: 0.05em; }
+  .tag:hover .hash { color: var(--accent); }
+  .count {
+    margin-left: 0.35em;
+    padding: 0 0.4em;
+    font-size: 0.85em;
+    color: var(--fg-subtle);
+    border-left: 1px solid var(--border-subtle);
+    padding-left: 0.5em;
+  }
+</style>

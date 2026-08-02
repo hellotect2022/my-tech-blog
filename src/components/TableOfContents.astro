@@ -1,0 +1,94 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter(h => h.depth >= 2 && h.depth <= 3);
+---
+
+{items.length > 0 && (
+  <nav class="toc" aria-label="Table of contents">
+    <p class="toc-title">On this page</p>
+    <ul class="toc-list">
+      {items.map(h => (
+        <li class:list={['toc-item', `depth-${h.depth}`]}>
+          <a href={`#${h.slug}`} data-toc-slug={h.slug}>{h.text}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .toc {
+    position: sticky;
+    top: 6rem;
+    max-height: calc(100vh - 8rem);
+    overflow-y: auto;
+    padding-left: var(--space-5);
+    border-left: 1px solid var(--border-subtle);
+  }
+  .toc-title {
+    font-size: var(--step--2);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--fg-primary);
+    font-weight: 600;
+    margin-bottom: var(--space-3);
+  }
+  .toc-list { list-style: none; padding: 0; margin: 0; }
+  .toc-item { line-height: 1.5; margin-block: 0.3em; }
+  .toc-item.depth-3 { padding-left: 1em; }
+  .toc-item a {
+    display: block;
+    padding: 0.25em 0;
+    color: var(--fg-muted);
+    font-size: var(--step--1);
+    text-decoration: none;
+    background: none;
+    border-left: 2px solid transparent;
+    margin-left: -1px;
+    padding-left: 0.75em;
+    transition: color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+  .toc-item a:hover { color: var(--fg-primary); }
+  .toc-item a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+</style>
+
+<script>
+  function initTOC() {
+    const links = document.querySelectorAll<HTMLAnchorElement>('.toc-item a[data-toc-slug]');
+    if (links.length === 0) return;
+
+    const bySlug = new Map<string, HTMLAnchorElement>();
+    links.forEach(l => {
+      const slug = l.dataset.tocSlug;
+      if (slug) bySlug.set(slug, l);
+    });
+
+    const observer = new IntersectionObserver(
+      entries => {
+        // Active = topmost heading whose top is above middle of viewport
+        const visible = entries.filter(e => e.isIntersecting);
+        if (visible.length === 0) return;
+        visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        const id = visible[0].target.id;
+        links.forEach(l => l.classList.remove('active'));
+        const active = bySlug.get(id);
+        if (active) active.classList.add('active');
+      },
+      { rootMargin: '-80px 0px -60% 0px', threshold: [0, 1] },
+    );
+
+    document.querySelectorAll('h2[id], h3[id]').forEach(h => observer.observe(h));
+  }
+  initTOC();
+  document.addEventListener('astro:after-swap', initTOC);
+</script>

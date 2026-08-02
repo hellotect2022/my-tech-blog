@@ -1,0 +1,182 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import FormattedDate from '~/components/FormattedDate.astro';
+import TagBadge from '~/components/TagBadge.astro';
+import TableOfContents from '~/components/TableOfContents.astro';
+import ReadingProgress from '~/components/ReadingProgress.astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  headings: MarkdownHeading[];
+}
+
+const { post, headings } = Astro.props;
+const { title, description, pubDate, updatedDate, tags } = post.data;
+
+const wordCount = post.body.split(/\s+/g).length;
+const readMinutes = Math.max(1, Math.round(wordCount / 220));
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  article={true}
+  pubDate={pubDate}
+>
+  <ReadingProgress />
+
+  <article class="post">
+    <header class="post-header container container-narrow">
+      <div class="eyebrow">
+        <FormattedDate date={pubDate} format="long" />
+        <span class="dot" aria-hidden="true">·</span>
+        <span>{readMinutes} min read</span>
+        {updatedDate && (
+          <>
+            <span class="dot" aria-hidden="true">·</span>
+            <span class="updated">Updated <FormattedDate date={updatedDate} /></span>
+          </>
+        )}
+      </div>
+
+      <h1 class="post-title">{title}</h1>
+
+      {description && (
+        <p class="post-lede">{description}</p>
+      )}
+
+      {tags.length > 0 && (
+        <div class="post-tags">
+          {tags.map(tag => <TagBadge tag={tag} />)}
+        </div>
+      )}
+    </header>
+
+    <div class="post-body container">
+      <div class="post-content prose">
+        <slot />
+      </div>
+      <aside class="post-aside">
+        <TableOfContents headings={headings} />
+      </aside>
+    </div>
+
+    <footer class="post-footer container container-narrow">
+      <div class="footer-divider" aria-hidden="true"></div>
+      <div class="footer-nav">
+        <a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/blog`} class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+          </svg>
+          모든 글 보기
+        </a>
+      </div>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-header {
+    padding-top: var(--space-8);
+    padding-bottom: var(--space-7);
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    font-size: var(--step--2);
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: var(--space-5);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .eyebrow .dot { color: var(--border-strong); }
+  .eyebrow .updated { color: var(--accent); }
+
+  .post-title {
+    font-size: var(--step-5);
+    line-height: 1.05;
+    margin-bottom: var(--space-4);
+    text-wrap: balance;
+    font-variation-settings: 'opsz' 96, 'SOFT' 30;
+  }
+
+  .post-lede {
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.5;
+    color: var(--fg-muted);
+    max-width: 34em;
+    margin-inline: auto;
+    font-style: italic;
+    font-weight: 300;
+    text-wrap: balance;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    justify-content: center;
+    margin-top: var(--space-5);
+  }
+
+  .post-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 240px;
+    gap: var(--space-7);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-8);
+  }
+  .post-content {
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+  .post-aside {
+    display: block;
+  }
+
+  @media (max-width: 960px) {
+    .post-body {
+      grid-template-columns: 1fr;
+    }
+    .post-aside { display: none; }
+  }
+
+  .footer-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border-subtle), transparent);
+    margin-block: var(--space-6);
+  }
+
+  .footer-nav {
+    display: flex;
+    justify-content: center;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: var(--space-3) var(--space-5);
+    color: var(--fg-muted);
+    font-size: var(--step--1);
+    font-weight: 500;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    background: var(--bg-elevated);
+    background-image: none !important;
+    transition: all var(--duration-fast) var(--ease-out);
+  }
+  .back-link:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    transform: translateX(-2px);
+    text-decoration: none;
+  }
+</style>

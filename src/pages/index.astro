@@ -1,0 +1,325 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PostCard from '~/components/PostCard.astro';
+import FormattedDate from '~/components/FormattedDate.astro';
+import { SITE } from '~/lib/site';
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+const featured = allPosts[0];
+const recent = allPosts.slice(1, 7);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="eyebrow">
+        <span class="pulse" aria-hidden="true"></span>
+        <span>Writing since 2026 · {allPosts.length} posts</span>
+      </div>
+
+      <h1 class="hero-title">
+        <span class="line-1">글을 쓴다는 것은</span>
+        <span class="line-2"><span class="gradient-text">사고를 정련하는 일</span>.</span>
+      </h1>
+
+      <p class="hero-lede">
+        {SITE.description}
+      </p>
+
+      <div class="hero-actions">
+        <a href={`${base}/blog`} class="btn primary">
+          최근 글 읽기
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+        <a href={`${base}/about`} class="btn ghost">소개</a>
+      </div>
+
+      <div class="hero-decoration" aria-hidden="true">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="100" fill="url(#glow)"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  {featured && (
+    <section class="featured-section container">
+      <div class="section-heading">
+        <p class="section-eyebrow">최신 글</p>
+        <h2 class="section-title">이번 주 노트</h2>
+      </div>
+      <PostCard post={featured} variant="featured" />
+    </section>
+  )}
+
+  {recent.length > 0 && (
+    <section class="recent-section container">
+      <div class="section-heading">
+        <p class="section-eyebrow">아카이브</p>
+        <h2 class="section-title">그 밖의 글</h2>
+        <a href={`${base}/blog`} class="section-more">
+          전체 보기
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+      </div>
+      <div class="post-grid">
+        {recent.map(post => <PostCard post={post} />)}
+      </div>
+    </section>
+  )}
+
+  {allPosts.length === 0 && (
+    <section class="empty-state container container-narrow">
+      <div class="empty-card">
+        <p class="empty-icon">📖</p>
+        <h2>아직 발행된 글이 없어요</h2>
+        <p>
+          <code>src/content/blog/</code>에 마크다운 파일을 추가하거나
+          <br/><code>npm run sync</code>로 Obsidian vault에서 불러오세요.
+        </p>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  /* HERO */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-block: var(--space-9) var(--space-8);
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: 800px;
+    height: 800px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle at center, var(--accent-glow) 0%, transparent 60%);
+    filter: blur(80px);
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .hero-inner {
+    position: relative;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: 0.4em 1em;
+    font-size: var(--step--2);
+    color: var(--fg-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    font-family: var(--font-mono);
+    font-feature-settings: 'ss01';
+    letter-spacing: 0.02em;
+  }
+  .pulse {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+    animation: pulse 2.4s var(--ease-in-out) infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%      { opacity: 0.5; transform: scale(0.85); }
+  }
+
+  .hero-title {
+    font-size: var(--step-6);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-top: var(--space-4);
+    font-variation-settings: 'opsz' 144, 'SOFT' 30, 'wght' 400;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1em;
+  }
+  .line-1 { color: var(--fg-primary); }
+  .line-2 { color: var(--fg-primary); }
+
+  .gradient-text {
+    background: var(--gradient-hero);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-style: italic;
+    font-variation-settings: 'opsz' 144, 'SOFT' 100, 'wght' 500;
+  }
+
+  .hero-lede {
+    max-width: 42ch;
+    font-size: var(--step-1);
+    color: var(--fg-muted);
+    line-height: 1.6;
+    margin-top: var(--space-2);
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.75em 1.5em;
+    font-size: var(--step-0);
+    font-weight: 500;
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    background-image: none !important;
+    transition: transform var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-mid) var(--ease-out);
+  }
+  .btn.primary {
+    background: var(--fg-primary);
+    color: var(--bg-base);
+    box-shadow: 0 8px 32px var(--accent-glow);
+  }
+  .btn.primary:hover {
+    background: var(--accent);
+    color: var(--bg-base);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 40px var(--accent-glow);
+  }
+  .btn.ghost {
+    background: var(--bg-elevated);
+    color: var(--fg-primary);
+    border: 1px solid var(--border-subtle);
+  }
+  .btn.ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .hero-decoration {
+    position: absolute;
+    top: -80px;
+    right: -80px;
+    width: 300px;
+    color: var(--accent);
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* SECTIONS */
+  .featured-section, .recent-section {
+    margin-block: var(--space-8);
+  }
+
+  .section-heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    margin-bottom: var(--space-5);
+    flex-wrap: wrap;
+  }
+
+  .section-eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    font-size: var(--step-3);
+    margin-right: auto;
+  }
+
+  .section-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    color: var(--fg-muted);
+    font-size: var(--step--1);
+    background: none;
+    font-weight: 500;
+    transition: color var(--duration-fast) var(--ease-out), gap var(--duration-fast) var(--ease-out);
+  }
+  .section-more:hover {
+    color: var(--accent);
+    gap: 0.5em;
+    text-decoration: none;
+  }
+
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--space-5);
+  }
+
+  /* EMPTY */
+  .empty-state {
+    padding-block: var(--space-8);
+  }
+  .empty-card {
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+    padding: var(--space-8);
+    text-align: center;
+    background: var(--bg-elevated);
+  }
+  .empty-icon {
+    font-size: 3rem;
+    margin-bottom: var(--space-3);
+  }
+  .empty-card h2 {
+    font-size: var(--step-2);
+    margin-bottom: var(--space-3);
+  }
+  .empty-card p {
+    color: var(--fg-muted);
+    line-height: 1.7;
+  }
+  .empty-card code {
+    padding: 0.15em 0.4em;
+    border-radius: var(--radius-sm);
+    background: var(--bg-sunken);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent);
+    font-size: 0.9em;
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PostCard from '~/components/PostCard.astro';
+import { slugify } from '~/lib/format';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  const tagMap = new Map<string, { display: string; posts: typeof posts }>();
+
+  posts.forEach(p => {
+    p.data.tags.forEach(t => {
+      const key = slugify(t);
+      if (!tagMap.has(key)) tagMap.set(key, { display: t, posts: [] });
+      tagMap.get(key)!.posts.push(p);
+    });
+  });
+
+  return Array.from(tagMap.entries()).map(([slug, { display, posts }]) => ({
+    params: { tag: slug },
+    props: {
+      display,
+      posts: posts.sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()),
+    },
+  }));
+}
+
+const { display, posts } = Astro.props as {
+  display: string;
+  posts: Awaited<ReturnType<typeof getCollection<'blog'>>>;
+};
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout
+  title={`#${display}`}
+  description={`${display} 태그가 붙은 글 모음.`}
+>
+  <div class="container container-narrow tag-page">
+    <header class="page-header">
+      <p class="eyebrow">
+        <a href={`${base}/tags`}>Tags</a>
+        <span class="sep">/</span>
+      </p>
+      <h1 class="page-title"><span class="hash">#</span>{display}</h1>
+      <p class="page-desc">{posts.length}편의 글</p>
+    </header>
+
+    <div class="post-grid">
+      {posts.map(post => <PostCard post={post} />)}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .tag-page { padding-block: var(--space-8); }
+  .page-header { text-align: center; margin-bottom: var(--space-7); }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: var(--space-3);
+  }
+  .eyebrow a { color: var(--accent); background: none; }
+  .eyebrow a:hover { color: var(--accent-strong); text-decoration: none; }
+  .sep { color: var(--border-strong); }
+
+  .page-title {
+    font-size: var(--step-5);
+    line-height: 1;
+    margin-bottom: var(--space-3);
+  }
+  .hash { color: var(--accent); font-weight: 300; margin-right: 0.05em; }
+  .page-desc {
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+  .post-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-5);
+  }
+</style>

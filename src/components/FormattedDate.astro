@@ -1,0 +1,18 @@
+---
+import { formatDate } from '~/lib/format';
+
+interface Props {
+  date: Date;
+  format?: 'short' | 'long';
+}
+
+const { date, format = 'short' } = Astro.props;
+const iso = date.toISOString();
+const display = format === 'short'
+  ? formatDate(date)
+  : new Intl.DateTimeFormat('ko-KR', {
+      year: 'numeric', month: 'long', day: 'numeric',
+    }).format(date);
+---
+
+<time datetime={iso}>{display}</time>

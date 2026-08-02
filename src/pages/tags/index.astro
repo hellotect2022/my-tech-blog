@@ -1,0 +1,76 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import TagBadge from '~/components/TagBadge.astro';
+
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+
+const counts = new Map<string, number>();
+posts.forEach(p => p.data.tags.forEach(t => counts.set(t, (counts.get(t) ?? 0) + 1)));
+const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+---
+
+<BaseLayout
+  title="Tags"
+  description="주제별 태그 카탈로그."
+>
+  <div class="container container-narrow tags-page">
+    <header class="page-header">
+      <p class="eyebrow">Index</p>
+      <h1 class="page-title">태그</h1>
+      <p class="page-desc">{sorted.length}개 태그 · {posts.length}편의 글</p>
+    </header>
+
+    {sorted.length === 0 ? (
+      <div class="empty">
+        <p>아직 태그가 없어요.</p>
+      </div>
+    ) : (
+      <div class="tag-cloud">
+        {sorted.map(([tag, count]) => (
+          <TagBadge tag={tag} count={count} size="md" />
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .tags-page { padding-block: var(--space-8); }
+  .page-header { text-align: center; margin-bottom: var(--space-7); }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: var(--space-3);
+  }
+  .page-title {
+    font-size: var(--step-5);
+    line-height: 1;
+    margin-bottom: var(--space-3);
+  }
+  .page-desc {
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+  .tag-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em;
+    justify-content: center;
+    padding: var(--space-6);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+  }
+  .empty {
+    padding: var(--space-8);
+    text-align: center;
+    color: var(--fg-muted);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+</style>

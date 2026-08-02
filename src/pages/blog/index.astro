@@ -1,0 +1,116 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PostCard from '~/components/PostCard.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+
+// group by year
+const byYear = posts.reduce((acc, post) => {
+  const year = post.data.pubDate.getFullYear();
+  (acc[year] ??= []).push(post);
+  return acc;
+}, {} as Record<number, typeof posts>);
+
+const years = Object.keys(byYear).map(Number).sort((a, b) => b - a);
+---
+
+<BaseLayout
+  title="Blog"
+  description="모든 글의 아카이브."
+>
+  <div class="container container-narrow blog-page">
+    <header class="page-header">
+      <p class="eyebrow">Archive</p>
+      <h1 class="page-title">모든 글</h1>
+      <p class="page-desc">총 {posts.length}편의 글이 발행됨.</p>
+    </header>
+
+    {years.length === 0 ? (
+      <div class="empty">
+        <p>아직 발행된 글이 없어요.</p>
+      </div>
+    ) : (
+      years.map(year => (
+        <section class="year-section">
+          <div class="year-header">
+            <h2 class="year">{year}</h2>
+            <span class="year-count">{byYear[year].length}편</span>
+          </div>
+          <div class="year-posts">
+            {byYear[year].map(post => <PostCard post={post} />)}
+          </div>
+        </section>
+      ))
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .blog-page { padding-block: var(--space-8); }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: var(--space-8);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: var(--space-3);
+  }
+  .page-title {
+    font-size: var(--step-5);
+    line-height: 1;
+    margin-bottom: var(--space-3);
+    font-variation-settings: 'opsz' 96, 'SOFT' 30;
+  }
+  .page-desc {
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+  }
+
+  .year-section {
+    margin-bottom: var(--space-8);
+  }
+
+  .year-header {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-5);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .year {
+    font-size: var(--step-3);
+    font-family: var(--font-serif);
+    color: var(--fg-primary);
+    font-variation-settings: 'opsz' 60, 'SOFT' 100;
+    font-style: italic;
+  }
+  .year-count {
+    color: var(--fg-muted);
+    font-family: var(--font-mono);
+    font-size: var(--step--2);
+    letter-spacing: 0.05em;
+  }
+
+  .year-posts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-5);
+  }
+
+  .empty {
+    padding: var(--space-8);
+    text-align: center;
+    color: var(--fg-muted);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-lg);
+  }
+</style>

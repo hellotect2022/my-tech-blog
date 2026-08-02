@@ -1,0 +1,131 @@
+---
+import { SITE } from '~/lib/site';
+import ThemeToggle from './ThemeToggle.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const currentPath = Astro.url.pathname.replace(base, '') || '/';
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href={`${base}/`} class="brand" transition:persist>
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 20V4L12 12L20 4V20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">{SITE.title}</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      {SITE.navigation.map(item => {
+        const href = `${base}${item.href}`;
+        const isActive = currentPath === item.href || currentPath.startsWith(item.href + '/');
+        return (
+          <a href={href} class:list={['nav-link', { active: isActive }]}>
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="actions">
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: saturate(1.4) blur(16px);
+    -webkit-backdrop-filter: saturate(1.4) blur(16px);
+    background: var(--bg-overlay);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    padding-block: var(--space-4);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--fg-primary);
+    background: none;
+  }
+  .brand:hover { color: var(--fg-primary); }
+
+  .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+    color: var(--bg-base);
+    box-shadow: 0 4px 12px var(--accent-glow);
+    transition: transform var(--duration-mid) var(--ease-out);
+  }
+  .brand:hover .brand-mark {
+    transform: rotate(-8deg) scale(1.05);
+  }
+
+  .nav {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+  @media (max-width: 560px) {
+    .brand-name { display: none; }
+  }
+
+  .nav-link {
+    position: relative;
+    color: var(--fg-muted);
+    font-size: var(--step--1);
+    font-weight: 500;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out),
+                background var(--duration-fast) var(--ease-out);
+  }
+  .nav-link:hover {
+    color: var(--fg-primary);
+    background: var(--bg-elevated);
+  }
+  .nav-link.active {
+    color: var(--fg-primary);
+  }
+  .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -0.4rem;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+</style>

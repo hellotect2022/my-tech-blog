@@ -1,0 +1,31 @@
+# Build
+dist/
+.astro/
+
+# Deps
+node_modules/
+
+# Env
+.env
+.env.production
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Synced content is committed intentionally so GH Actions doesn't need vault access.
+# If you'd rather rebuild from source in CI, uncomment:
+# src/content/blog/synced/
