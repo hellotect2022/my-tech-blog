@@ -6,7 +6,7 @@ export const SITE = {
   author: '홍길동',
   authorHandle: '@hong',
   email: 'mpole.platform@gmail.com',
-  url: 'https://hong.github.io/my-tech-blog',
+  url: 'https://hellotect2022.github.io/my-tech-blog',
   locale: 'ko-KR',
   navigation: [
     { label: 'Blog', href: '/blog' },
@@ -14,7 +14,7 @@ export const SITE = {
     { label: 'About', href: '/about' },
   ],
   social: [
-    { label: 'GitHub', href: 'https://github.com/', icon: 'github' },
+    { label: 'GitHub', href: 'https://github.com/hellotect2022', icon: 'github' },
     { label: 'RSS', href: '/rss.xml', icon: 'rss' },
   ],
 } as const;

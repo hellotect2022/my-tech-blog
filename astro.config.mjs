@@ -8,7 +8,7 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeExternalLinks from 'rehype-external-links';
 import remarkWikiLink from 'remark-wiki-link';
 
-const SITE = 'https://hong.github.io';
+const SITE = 'https://hellotect2022.github.io';
 const BASE = '/my-tech-blog';
 
 export default defineConfig({
