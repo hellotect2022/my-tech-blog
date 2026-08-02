@@ -406,6 +406,7 @@ git push
 **주의사항**:
 - 기존 URL로의 링크(구글/트위터/북마크)는 redirect 되지만 CDN 캐시 때문에 몇 분~수십 분 걸릴 수 있음
 - OG 미리보기가 캐시되어 있으면 새 URL 반영 지연 (Facebook/Twitter debugger로 재크롤 가능)
+- **⚠ Pages 리소스는 새 repo로 자동 이전되지 않음** — rename 후 첫 배포 시 `Get Pages site failed: Not Found` + `Create Pages site failed: Resource not accessible` 에러 발생 가능. 해결은 §6.1 참조 (요약: 새 repo에서도 Settings → Pages → Source = GitHub Actions 를 **다시** 설정 + Settings → Actions → Workflow permissions = Read and write 설정 후 workflow re-run).
 
 ---
 
@@ -416,6 +417,42 @@ git push
 **원인**: Pages 리소스 미생성. §4.3 참조.
 
 **해결**: workflow 에 `actions/configure-pages@v5` with `enablement: true` 스텝 추가.
+
+#### 6.1.a Rename 후 재발 — `Get Pages site failed / Create Pages site failed: Resource not accessible`
+
+Repo rename (예: `my-tech-blog` → `<username>.github.io`) 이후 첫 배포에서 다음 조합의 에러가 나오면:
+
+```
+Run actions/configure-pages@v5
+Warning: Get Pages site failed. Error: Not Found
+Error: Create Pages site failed. Error: Resource not accessible by integration
+Error: HttpError: Resource not accessible by integration
+```
+
+**원인**:
+- `Get Pages site failed: Not Found` = 새 repo에는 Pages 리소스가 없음 (이전 repo의 Pages 는 rename 시 자동 이전 안 됨)
+- `Create Pages site failed: Resource not accessible` = `configure-pages@v5 + enablement: true` 가 자동 생성을 시도했지만 **workflow가 create 권한 부족**
+
+Rename 시 GitHub은 URL redirect 는 자동으로 잡아주지만 Pages 리소스는 새 repo와 별개.
+
+**해결 (두 개 다 해야 함)**:
+
+1. **Pages 활성화 (UI에서 다시)**
+   - `https://github.com/<user>/<new-repo>/settings/pages`
+   - **Source** = **GitHub Actions** 로 선택
+   - (이전 repo에서 설정했던 게 rename 하면서 리셋됨)
+
+2. **Workflow 권한 상향**
+   - `https://github.com/<user>/<new-repo>/settings/actions` 하단
+   - **Workflow permissions** = **Read and write permissions**
+   - Save
+
+그 후 Actions 재실행 (Actions 탭 → 실패한 workflow → Re-run all jobs).
+
+**왜 두 개 다 필요한가**:
+- workflow 안 `permissions:` 블록에 `pages: write` 를 선언해도, 저장소 default 가 read-only 이면 **downgrade** 됨
+- `configure-pages@v5 + enablement: true` 는 Pages 를 자동 생성해주지만 **create 권한** 이 있어야 동작
+- 가장 확실: UI 활성화 + workflow 권한 상향 → 이후 workflow 는 GET 만 하면 되므로 안정
 
 ### 6.2 `Node 20 is being deprecated`
 
